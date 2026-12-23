@@ -26,7 +26,12 @@
 
 
         <form method="post" action="{{ route('admin.login.store') }}">
-           
+            @csrf
+
+            @error('login')
+                <div style="color: red; margin-bottom: 10px;">{{ $message }}</div>
+            @enderror
+
             <label for="login">Username atau email</label>
             <input id="login" type="text" name="login" value="{{ old('login') }}" autocomplete="username" required autofocus>
 
@@ -40,6 +45,7 @@
 
             <button type="submit">Masuk</button>
         </form>
+
     </main>
 </body>
 </html>

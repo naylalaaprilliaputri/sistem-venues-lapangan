@@ -11,8 +11,12 @@ class AdminAuthController extends Controller
 {
     public function create(): View|RedirectResponse
     {
-        if (Auth::user()?->is_admin) {
-            return redirect()->route('instruktur.index');
+        if (Auth::check()) {
+            if (Auth::user()?->is_admin || Auth::user()?->role === 'admin') {
+                return redirect()->route('instruktur.index');
+            }
+
+            return redirect()->route('alat.index');
         }
 
         return view('auth.login');
@@ -40,17 +44,11 @@ class AdminAuthController extends Controller
 
         $request->session()->regenerate();
 
-        if (! $request->user()?->is_admin) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return redirect()->route('admin.login')
-                ->withErrors(['login' => 'Username/email atau password tidak valid.'])
-                ->withInput($request->only('login'));
+        if ($request->user()?->is_admin || $request->user()?->role === 'admin') {
+             return redirect()->intended(route('instruktur.index'));
         }
 
-        return redirect()->intended(route('instruktur.index'));
+         return redirect()->route('alat.index');
     }
 
     public function destroy(Request $request): RedirectResponse

@@ -4,7 +4,17 @@ use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\InstrukturController;
 use App\Http\Controllers\LapanganController;
 use App\Http\Controllers\PenyewaanController;
+use App\Http\Controllers\Api\LapanganApiController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    if (auth()->check()) {
+        return (auth()->user()->is_admin || auth()->user()->role === 'admin')
+            ? redirect()->route('instruktur.index')
+            : redirect()->route('alat.index');
+    }
+    return redirect()->route('admin.login');
+});
 
 Route::get('/admin/login', [AdminAuthController::class, 'create'])->name('admin.login');
 Route::post('/admin/login', [AdminAuthController::class, 'store'])->middleware('throttle:6,1')->name('admin.login.store');
@@ -27,11 +37,15 @@ Route::middleware('admin')->group(function (): void {
     Route::put('/lapangan/{id}', [LapanganController::class, 'update'])->name('lapangan.update');
     Route::delete('/lapangan/{id}', [LapanganController::class, 'destroy'])->name('lapangan.destroy');
 
-    Route::get('/', [InstrukturController::class, 'index'])->name('instruktur.index');
+    Route::get('/instruktur', [InstrukturController::class, 'index'])->name('instruktur.index');
     Route::post('/instruktur', [InstrukturController::class, 'store'])->name('instruktur.store');
     Route::put('/instruktur/{instruktur}', [InstrukturController::class, 'update'])->name('instruktur.update');
     Route::delete('/instruktur/{instruktur}', [InstrukturController::class, 'destroy'])->name('instruktur.destroy');
 });
+
 Route::get('/api/venues', function () {
     return \App\Models\Lapangan::all();
 });
+
+Route::get('/api/lapangan', [LapanganApiController::class, 'index']);
+Route::get('/api/lapangan/{id}', [LapanganApiController::class, 'show']);
